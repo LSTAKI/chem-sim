@@ -9,7 +9,7 @@ interface PixiCanvasProps {
   type: string; // 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE'
 }
 
-export const PixiCanvas: React.FC<PixiCanvasProps> = ({ color, volume, isStirring, dropRate, type }) => {
+export const PixiCanvas: React.FC<PixiCanvasProps> = ({ color, volume, isStirring, dropRate }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const appRef = useRef<Application | null>(null);
   const liquidRef = useRef<Graphics | null>(null);
