@@ -42,7 +42,7 @@ const ExperimentCard: React.FC<ExperimentCardProps> = ({ title, description, ico
 };
 
 interface HomeProps {
-  onSelectExperiment: (type: 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE' | 'CONDUCTOMETRY') => void;
+  onSelectExperiment: (type: 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE' | 'CONDUCTOMETRY' | 'PKA' | 'COLORIMETRY') => void;
 }
 
 export const Home: React.FC<HomeProps> = ({ onSelectExperiment }) => {
@@ -85,6 +85,20 @@ export const Home: React.FC<HomeProps> = ({ onSelectExperiment }) => {
           icon="📈"
           status="Ready"
           onClick={() => onSelectExperiment('CONDUCTOMETRY')} 
+        />
+        <ExperimentCard 
+          title="pKa of Vinegar" 
+          description="Determine the pKa of acetic acid using a glass electrode pH meter."
+          icon="🧪"
+          status="New"
+          onClick={() => onSelectExperiment('PKA')} 
+        />
+        <ExperimentCard 
+          title="Colorimetry (Copper)" 
+          description="Estimate Copper concentration using a photoelectric colorimeter."
+          icon="🌈"
+          status="New"
+          onClick={() => onSelectExperiment('COLORIMETRY')} 
         />
       </div>
 

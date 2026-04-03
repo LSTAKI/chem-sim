@@ -122,7 +122,6 @@ export const PixiCanvas: React.FC<PixiCanvasProps> = ({ color, volume, isStirrin
         appRef.current = null;
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 2. React to prop changes (Color and Volume)
@@ -162,7 +161,9 @@ export const PixiCanvas: React.FC<PixiCanvasProps> = ({ color, volume, isStirrin
   const dropRateRef = useRef(dropRate);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/immutability
     isStirringRef.current = isStirring;
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/immutability
     dropRateRef.current = dropRate;
   }, [isStirring, dropRate]);
 

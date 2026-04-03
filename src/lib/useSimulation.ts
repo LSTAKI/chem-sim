@@ -4,7 +4,7 @@ import { type ExperimentState, INITIAL_TITRATION_STATE, SimulationEngine } from 
 export const useSimulation = () => {
   const [state, setState] = useState<ExperimentState>(INITIAL_TITRATION_STATE);
 
-  const changeExperiment = (type: 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE' | 'CONDUCTOMETRY') => {
+  const changeExperiment = (type: 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE' | 'CONDUCTOMETRY' | 'PKA' | 'COLORIMETRY') => {
     setState({
       ...INITIAL_TITRATION_STATE,
       type,
@@ -40,13 +40,15 @@ export const useSimulation = () => {
     conicalFlaskColor: SimulationEngine.getConicalFlaskColor({ ...prev, indicatorAdded: true })
   }));
 
+  const addAcid = () => setState(prev => ({ ...prev, acidAdded: true }));
+
   const setDropRate = (rate: number) => {
     setState(prev => {
       // Create a checkpoint just before the first drop starts
       let checkpoint = prev.savedCheckpoint;
       if (rate > 0 && prev.titrantAdded === 0 && !prev.savedCheckpoint) {
-        const { savedCheckpoint: _, ...snapshot } = prev;
-        checkpoint = snapshot;
+        const snapshot = { ...prev, savedCheckpoint: null };
+        checkpoint = snapshot as Omit<ExperimentState, 'savedCheckpoint'> | null;
       }
 
       // Validation 1: Hardness setup checks
@@ -56,6 +58,12 @@ export const useSimulation = () => {
         }
         if (!prev.indicatorAdded) {
           return { ...prev, mistakeMessage: 'Scientific Error: You started titration without the EBT indicator. You will not be able to observe the endpoint color change.', dropRate: 0, isDropInProgress: false, savedCheckpoint: checkpoint };
+        }
+      }
+
+      if (rate > 0 && prev.type === 'POTENTIOMETRY') {
+        if (!prev.acidAdded) {
+          return { ...prev, mistakeMessage: 'Scientific Error: Cannot read potentials without adding 25mL of Dilute H₂SO₄. The acid provides the necessary H⁺ ions for the redox reaction to proceed.', dropRate: 0, isDropInProgress: false, savedCheckpoint: checkpoint };
         }
       }
 
@@ -131,10 +139,14 @@ export const useSimulation = () => {
             currentReading = SimulationEngine.getMixtureConductance({ ...prev, titrantAdded: nextTitrant });
           } else if (prev.type === 'CONDUCTOMETRY') {
             currentReading = SimulationEngine.getSABSConductance({ ...prev, titrantAdded: nextTitrant });
+          } else if (prev.type === 'PKA') {
+            currentReading = SimulationEngine.getPH({ ...prev, titrantAdded: nextTitrant });
+          } else if (prev.type === 'COLORIMETRY') {
+            currentReading = SimulationEngine.getAbsorbance({ ...prev, titrantAdded: nextTitrant });
           }
 
           // Validation 2: Overshooting the endpoint severely
-          if (nextTitrant > prev.endPoint + 2.5 && state.type !== 'MIXTURE' && state.type !== 'CONDUCTOMETRY') {
+          if (nextTitrant > prev.endPoint + 2.5 && prev.type !== 'MIXTURE' && prev.type !== 'CONDUCTOMETRY' && prev.type !== 'PKA' && prev.type !== 'COLORIMETRY') {
              return {
                ...prev,
                mistakeMessage: `Scientific Error: You have overshot the expected endpoint (${prev.endPoint} mL) significantly without stopping the stopcock. The accuracy of this trial is compromised.`,
@@ -143,20 +155,20 @@ export const useSimulation = () => {
              };
           }
 
-          // Validation 3: Stirring required
-          if (!prev.isStirring && nextTitrant > 0.5) {
-             return {
-                ...prev,
-                mistakeMessage: `Scientific Error: You are titrating without the magnetic stirrer turned on. The solution is not mixing homogeneously, making your endpoint entirely inaccurate.`,
-                isDropInProgress: false,
-                dropRate: 0
-             };
+          if (!prev.isStirring) {
+            // Add noise up to ±10% to simulate heterogeneous mixing
+            const noise = (Math.random() - 0.5) * 0.2 * currentReading;
+            currentReading += noise;
           }
 
           const nextPoints = [...prev.titrationPoints];
-          const samplingInterval = (prev.type === 'MIXTURE' || prev.type === 'CONDUCTOMETRY') ? 0.1 : 0.5;
+          const nextNotebook = [...prev.notebookRecords];
+          // Colorimetry/conductometry have fast sampling rates. Potentiometry/Hardness/pKa are slower.
+          const samplingInterval = (prev.type === 'MIXTURE' || prev.type === 'CONDUCTOMETRY' || prev.type === 'COLORIMETRY') ? 0.1 : 0.5;
           if (Math.floor(nextTitrant / samplingInterval) > Math.floor(prev.titrantAdded / samplingInterval)) {
-            nextPoints.push({ volume: parseFloat(nextTitrant.toFixed(2)), reading: currentReading });
+            const point = { volume: parseFloat(nextTitrant.toFixed(2)), reading: parseFloat(currentReading.toFixed(3)) };
+            nextPoints.push(point);
+            nextNotebook.push(point);
           }
 
           // Remove forced auto-stop. The student must stop the stopcock to complete the trial.
@@ -172,7 +184,8 @@ export const useSimulation = () => {
               buretteCurrentReading: nextBurette,
               conicalFlaskColor: SimulationEngine.getConicalFlaskColor({ ...prev, titrantAdded: nextTitrant }),
               reading: currentReading,
-              titrationPoints: nextPoints
+              titrationPoints: nextPoints,
+              notebookRecords: nextNotebook
             };
           }
 
@@ -182,7 +195,8 @@ export const useSimulation = () => {
             buretteCurrentReading: nextBurette,
             conicalFlaskColor: SimulationEngine.getConicalFlaskColor({ ...prev, titrantAdded: nextTitrant }),
             reading: currentReading,
-            titrationPoints: nextPoints
+            titrationPoints: nextPoints,
+            notebookRecords: nextNotebook
           };
         });
       }, 100);
@@ -195,6 +209,7 @@ export const useSimulation = () => {
     startExperiment,
     addBuffer,
     addIndicator,
+    addAcid,
     setDropRate,
     resetExperiment,
     changeExperiment,

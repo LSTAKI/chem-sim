@@ -1,0 +1,20 @@
+﻿
+C:\Users\dell\Desktop\idt-tst\chem-sim\src\components\Analysis\AssessmentScorecard.tsx
+  16:9  error  '_type' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\dell\Desktop\idt-tst\chem-sim\src\components\Equipment\PixiCanvas.tsx
+  125:5  warning  Unused eslint-disable directive (no problems were reported from 'react-hooks/exhaustive-deps')
+
+C:\Users\dell\Desktop\idt-tst\chem-sim\src\components\LabBench\LabBench.tsx
+  303:13  error  Parsing error: ')' expected
+
+C:\Users\dell\Desktop\idt-tst\chem-sim\src\lib\SimulationContext.tsx
+  42:14  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\Users\dell\Desktop\idt-tst\chem-sim\src\lib\useSimulation.ts
+   50:34  error    '_' is assigned a value but never used                                                                                                                                                                                                 @typescript-eslint/no-unused-vars
+  205:6   warning  React Hook useEffect has a missing dependency: 'state.type'. Either include it or remove the dependency array. You can also replace multiple useState variables with useReducer if 'setState' needs the current value of 'state.type'  react-hooks/exhaustive-deps
+
+Γ£û 6 problems (4 errors, 2 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+

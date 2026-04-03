@@ -13,7 +13,6 @@ interface AssessmentScorecardProps {
 }
 
 export const AssessmentScorecard: React.FC<AssessmentScorecardProps> = ({ 
-  type: _type, 
   titrantAdded, 
   expectedEndPoint, 
   vivaScore, 

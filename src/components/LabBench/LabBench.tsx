@@ -6,7 +6,10 @@ import { PixiCanvas } from '../Equipment/PixiCanvas';
 import { Potentiometer } from '../Equipment/Potentiometer';
 import { TitrationGraph } from '../Analysis/TitrationGraph';
 import { ConductivityMeter } from '../Equipment/ConductivityMeter';
+import { PHMeter } from '../Equipment/PHMeter';
+import { PhotoelectricColorimeter } from '../Equipment/PhotoelectricColorimeter';
 import { MixtureGraph } from '../Analysis/MixtureGraph';
+import { SimpleGraph } from '../Analysis/SimpleGraph';
 import { TheorySection } from '../Manual/TheorySection';
 import { CalculationsPanel } from '../Analysis/CalculationsPanel';
 import { VivaModule } from '../Quiz/VivaModule';
@@ -23,6 +26,7 @@ export const LabBench: React.FC = () => {
     setDropRate, 
     addIndicator, 
     addBuffer, 
+    addAcid,
     resetExperiment, 
     hintMode, 
     vivaScore, 
@@ -115,13 +119,38 @@ export const LabBench: React.FC = () => {
                       </button>
                     </div>
                   </>
+                ) : state.type === 'POTENTIOMETRY' ? (
+                  <>
+                    <div style={{ opacity: state.acidAdded ? 0.5 : 1 }}>
+                      <strong>1. Add Acid</strong>: Add 25mL H₂SO₄ to FAS.
+                      <button 
+                        onClick={addAcid} 
+                        disabled={state.acidAdded}
+                        className="btn-primary" 
+                        style={{ width: '100%', marginTop: '0.5rem', padding: '0.5rem', fontSize: '0.8rem', background: state.acidAdded ? 'var(--bg-tertiary)' : 'var(--accent-primary)' }}>
+                        {state.acidAdded ? 'Done ✓' : 'Add Dilute H₂SO₄'}
+                      </button>
+                    </div>
+                    <div>
+                      <strong>2. Setup Complete</strong>:
+                      <p style={{ marginTop: '0.5rem' }}>Electrodes immersed in FAS. Magnetic stirrer active. K₂Cr₂O₇ in Burette.</p>
+                    </div>
+                  </>
+                ) : state.type === 'COLORIMETRY' ? (
+                  <div>
+                    <strong>Experiment Setup</strong>:
+                    <p style={{ marginTop: '0.5rem' }}>CuSO₄ solution in burette. Ammonia mixture in flask. Photoelectric colorimeter prepared.</p>
+                  </div>
+                ) : state.type === 'PKA' ? (
+                  <div>
+                    <strong>Experiment Setup</strong>:
+                    <p style={{ marginTop: '0.5rem' }}>Glass electrode pH meter immersed in Acetic Acid. NaOH in burette.</p>
+                  </div>
                 ) : (
                   <div>
                     <strong>Experiment Setup</strong>:
                     <p style={{ marginTop: '0.5rem' }}>
-                      {state.type === 'POTENTIOMETRY' 
-                        ? 'Electrodes immersed in FAS solution. Magnetic stirrer active.' 
-                        : (state.type === 'MIXTURE' ? 'Conductivity probe immersed in HCl/CH3COOH mixture. NaOH in burette.' : 'Conductivity probe immersed in HCl solution. NaOH in burette.')}
+                      {state.type === 'MIXTURE' ? 'Conductivity probe immersed in HCl/CH3COOH mixture. NaOH in burette.' : 'Conductivity probe immersed in HCl solution. NaOH in burette.'}
                     </p>
                   </div>
                 )}
@@ -135,14 +164,7 @@ export const LabBench: React.FC = () => {
           )}
 
           {activeTab === 'THEORY' && <TheorySection />}
-          {activeTab === 'CALCULATIONS' && (
-            <CalculationsPanel 
-              v1={8.0} 
-              v2={18.0} 
-              normalityNaOH={0.1} 
-              totalVolume={20} 
-            />
-          )}
+          {activeTab === 'CALCULATIONS' && <CalculationsPanel state={state} />}
           {activeTab === 'VIVA' && <VivaModule onScoreUpdate={setVivaScore} />}
           {activeTab === 'NOTEBOOK' && <Notebook />}
         </div>
@@ -189,6 +211,8 @@ export const LabBench: React.FC = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {state.type === 'POTENTIOMETRY' && <Potentiometer emf={state.reading} />}
             {(state.type === 'MIXTURE' || state.type === 'CONDUCTOMETRY') && <ConductivityMeter conductance={state.reading || (state.type === 'CONDUCTOMETRY' ? 25.0 : 15.0)} />}
+            {state.type === 'PKA' && <PHMeter ph={state.reading || 2.8} />}
+            {state.type === 'COLORIMETRY' && <PhotoelectricColorimeter absorbance={state.reading} currentColor={SimulationEngine.getColorimetryColor(state)} />}
             
             <button 
               onClick={toggleStirrer}
@@ -230,7 +254,14 @@ export const LabBench: React.FC = () => {
                step="0.1" 
                value={state.dropRate} 
                onChange={(e) => setDropRate(parseFloat(e.target.value))}
-               style={{ width: '100%', cursor: 'pointer' }}
+               style={{ 
+                 width: '100%', 
+                 cursor: 'pointer',
+                 accentColor: 'var(--accent-primary)',
+                 height: '24px',
+                 transform: 'scaleY(1.5)',
+                 transformOrigin: 'center'
+               }}
              />
              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                <span>Closed</span>
@@ -249,21 +280,37 @@ export const LabBench: React.FC = () => {
                   {!state.indicatorAdded ? 'Clear' : (state.isCompleted ? 'Steel Blue' : 'Wine Red')}
                 </span>
               </div>
-            ) : (state.type === 'POTENTIOMETRY' ? (
+            ) : state.type === 'POTENTIOMETRY' ? (
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-secondary)' }}>EMF:</span>
                 <span style={{ color: 'var(--accent-primary)', fontWeight: 'bold' }}>{state.reading.toFixed(3)} V</span>
+              </div>
+            ) : state.type === 'PKA' ? (
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>pH:</span>
+                <span style={{ color: 'var(--accent-primary)', fontWeight: 'bold' }}>{state.reading.toFixed(2)}</span>
+              </div>
+            ) : state.type === 'COLORIMETRY' ? (
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Absorbance:</span>
+                <span style={{ color: 'var(--accent-amber)', fontWeight: 'bold' }}>{state.reading.toFixed(3)}</span>
               </div>
             ) : (
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-secondary)' }}>Conductance:</span>
                 <span style={{ color: 'var(--accent-emerald)', fontWeight: 'bold' }}>{(state.reading || (state.type === 'CONDUCTOMETRY' ? SimulationEngine.getSABSConductance(state) : SimulationEngine.getMixtureConductance(state))).toFixed(2)} mS</span>
               </div>
-            ))}
+            )}
           </div>
 
           {state.type === 'POTENTIOMETRY' && (
             <TitrationGraph points={state.titrationPoints} maxVolume={20} maxReading={1.5} />
+          )}
+          {state.type === 'PKA' && (
+            <TitrationGraph points={state.titrationPoints} maxVolume={25} maxReading={14.0} />
+          )}
+          {state.type === 'COLORIMETRY' && (
+            <SimpleGraph points={state.titrationPoints} maxVolume={30} maxReading={0.8} title="Calibration Curve (Absorbance vs Volume)" color="var(--accent-amber)" />
           )}
           {state.type === 'MIXTURE' && (
             <MixtureGraph points={state.titrationPoints} maxVolume={25} maxReading={20} />

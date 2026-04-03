@@ -15,6 +15,7 @@ export const HintBox: React.FC<HintBoxProps> = ({ state }) => {
     }
     
     if (state.type === 'POTENTIOMETRY') {
+      if (!state.acidAdded) return "Add 25mL of Dilute H₂SO₄ to provide H⁺ ions for the redox reaction.";
       if (state.titrantAdded === 0) return "Start adding K₂Cr₂O₇ and record the EMF reading.";
       if (state.reading < 0.6) return "Continue adding titrant. The EMF will rise sharply at the end point.";
     }

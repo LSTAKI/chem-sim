@@ -4,7 +4,7 @@
  * Logic for Titration (Hardness of Water - EDTA)
  */
 
-export type ExperimentType = 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE' | 'CONDUCTOMETRY';
+export type ExperimentType = 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE' | 'CONDUCTOMETRY' | 'PKA' | 'COLORIMETRY';
 
 export interface TitrationPoint {
   volume: number;
@@ -17,6 +17,7 @@ export interface ExperimentState {
   isCompleted: boolean;
   indicatorAdded: boolean; // Only for Hardness
   bufferAdded: boolean; // Only for Hardness
+  acidAdded: boolean; // Only for Potentiometry
   pipetteUsed: boolean;
   
   // Volumes in mL
@@ -56,6 +57,7 @@ export const INITIAL_TITRATION_STATE: ExperimentState = {
   isCompleted: false,
   indicatorAdded: false,
   bufferAdded: false,
+  acidAdded: false,
   pipetteUsed: false,
   sampleVolume: 25,
   buretteInitialReading: 0,
@@ -85,21 +87,22 @@ export const COLORS = {
 
 export class SimulationEngine {
   /**
-   * Determine the color based on amount of titrant added
-   * For EDTA Hardness: Wine Red -> Steel Blue
+   * Determine exact RGB string based on state and droplets
    */
   static getConicalFlaskColor(state: ExperimentState): string {
-    if (!state.indicatorAdded) return COLORS.CLEAR;
+    if (state.type === 'HARDNESS') {
+      if (!state.indicatorAdded) return 'rgba(255, 255, 255, 0.1)';
+      
+      const v = state.titrantAdded;
+      if (v < state.endPoint - 0.5) return '#9f1239'; // Wine Red
+      if (v >= state.endPoint - 0.5 && v < state.endPoint) return '#7e22ce'; // Transition purple
+      return '#3b82f6'; // Steel Blue
+    } else if (state.type === 'COLORIMETRY') {
+      return SimulationEngine.getColorimetryColor(state);
+    }
     
-    const endPoint = state.endPoint;
-    const added = state.titrantAdded;
-    
-    if (added === 0) return COLORS.WINE_RED;
-    if (added >= endPoint) return COLORS.STEEL_BLUE;
-    
-    if (added > endPoint - 1) return COLORS.TRANSITION;
-    
-    return COLORS.WINE_RED;
+    // Default transparent / generic whiteish for others
+    return 'rgba(255, 255, 255, 0.1)';
   }
 
   /**
@@ -162,6 +165,40 @@ export class SimulationEngine {
       const Gmin = G0 - (1.1 * v2);
       return Gmin + (1.2 * (v - v2));
     }
+  }
+
+  /**
+   * Determine pH based on Henderson-Hasselbalch equation
+   * (e.g. Acetic Acid vs NaOH)
+   */
+  static getPH(state: ExperimentState): number {
+    const v = state.titrantAdded;
+    const v_eq = state.endPoint;
+    const pKa = 4.76;
+    
+    if (v === 0) return 2.8;
+    if (v < v_eq) {
+      return pKa + Math.log10(v / (v_eq - v));
+    }
+    if (v === v_eq) return 8.7;
+    return Math.min(13.5, 12 + Math.log10((v - v_eq) + 0.1));
+  }
+
+  /**
+   * Determine Absorbance based on Beer-Lambert Law for Colorimetry
+   * Linear Calibration Curve
+   */
+  static getAbsorbance(state: ExperimentState): number {
+    return state.titrantAdded * 0.02; // A = εcl approximation
+  }
+
+  /**
+   * Return dynamic blue color for Colorimetry complex based on concentration
+   */
+  static getColorimetryColor(state: ExperimentState): string {
+    const lightness = Math.max(25, 95 - (state.titrantAdded * 2.5));
+    // Converts HSL to hex approximation for PixiJS (can use standard CSS strings in Pixi V8)
+    return `hsl(215, 100%, ${lightness}%)`;
   }
 
   /**
