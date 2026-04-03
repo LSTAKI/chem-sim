@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <linearGradient id="glassGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2"/>
+      <stop offset="20%" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.6"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Flask Silhouette -->
+  <!-- Top: x=110 to 190 opening, Neck: x=110..190 down to y=150, Base: x=20..280 at y=360 -->
+  <path d="M 100 50 L 200 50 L 200 60 L 190 60 L 190 150 L 280 330 C 295 360, 270 380, 240 380 L 60 380 C 30 380, 5 360, 20 330 L 110 150 L 110 60 L 100 60 Z" 
+        fill="url(#glassGradient)" 
+        stroke="#ffffff" stroke-width="3" stroke-opacity="0.5" filter="url(#glow)"/>
+        
+  <!-- Neck Rim -->
+  <ellipse cx="150" cy="50" rx="50" ry="12" fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity="0.7"/>
+  <ellipse cx="150" cy="50" rx="46" ry="9" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.9"/>
+  
+  <!-- Volume Markings -->
+  <path d="M 150 180 L 170 180 M 140 220 L 160 220 M 120 280 L 150 280 M 100 330 L 130 330" 
+        stroke="#ffffff" stroke-width="2" stroke-opacity="0.5"/>
+  <text x="155" y="285" fill="#ffffff" font-family="monospace" font-size="14" opacity="0.6">100ml</text>
+  <text x="135" y="335" fill="#ffffff" font-family="monospace" font-size="14" opacity="0.6">250ml</text>
+  
+  <!-- Glass Reflection Highlight (Left curve) -->
+  <path d="M 115 160 L 40 310 C 30 330, 35 350, 50 365" 
+        fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-opacity="0.2" filter="url(#glow)"/>
+        
+  <!-- Right edge rim highlight -->
+  <path d="M 185 160 L 260 310 C 270 330, 265 350, 250 365" 
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-opacity="0.4" filter="url(#glow)"/>
+</svg>
