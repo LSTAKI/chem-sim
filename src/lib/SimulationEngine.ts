@@ -4,7 +4,7 @@
  * Logic for Titration (Hardness of Water - EDTA)
  */
 
-export type ExperimentType = 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE';
+export type ExperimentType = 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE' | 'CONDUCTOMETRY';
 
 export interface TitrationPoint {
   volume: number;
@@ -143,6 +143,24 @@ export class SimulationEngine {
     } else {
       const Gv2 = (G0 - 0.8 * v1) + (0.15 * (v2 - v1));
       return Gv2 + (1.2 * (v - v2));
+    }
+  }
+
+  /**
+   * Determine Conductance based on titrant added for Strong Acid vs Strong Base titration
+   * (e.g. HCl vs NaOH)
+   */
+  static getSABSConductance(state: ExperimentState): number {
+    const v = state.titrantAdded;
+    const v2 = state.endPoint;
+    
+    const G0 = 25.0; 
+    
+    if (v <= v2) {
+      return G0 - (1.1 * v);
+    } else {
+      const Gmin = G0 - (1.1 * v2);
+      return Gmin + (1.2 * (v - v2));
     }
   }
 

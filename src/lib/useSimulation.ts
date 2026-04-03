@@ -4,12 +4,12 @@ import { type ExperimentState, INITIAL_TITRATION_STATE, SimulationEngine } from 
 export const useSimulation = () => {
   const [state, setState] = useState<ExperimentState>(INITIAL_TITRATION_STATE);
 
-  const changeExperiment = (type: 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE') => {
+  const changeExperiment = (type: 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE' | 'CONDUCTOMETRY') => {
     setState({
       ...INITIAL_TITRATION_STATE,
       type,
       // Default initial values that student CAN override in Setup
-      endPoint: type === 'HARDNESS' ? 12.5 : (type === 'POTENTIOMETRY' ? 10.0 : 25.0),
+      endPoint: type === 'HARDNESS' ? 12.5 : ((type === 'POTENTIOMETRY' || type === 'CONDUCTOMETRY') ? 10.0 : 25.0),
       v1: type === 'MIXTURE' ? 8.0 : undefined,
       molarityTitrant: type === 'HARDNESS' ? 0.01 : (type === 'POTENTIOMETRY' ? 0.05 : 0.1),
       molarityAnalyte: 0.1,
@@ -129,10 +129,12 @@ export const useSimulation = () => {
             currentReading = SimulationEngine.getEMF({ ...prev, titrantAdded: nextTitrant });
           } else if (prev.type === 'MIXTURE') {
             currentReading = SimulationEngine.getMixtureConductance({ ...prev, titrantAdded: nextTitrant });
+          } else if (prev.type === 'CONDUCTOMETRY') {
+            currentReading = SimulationEngine.getSABSConductance({ ...prev, titrantAdded: nextTitrant });
           }
 
           // Validation 2: Overshooting the endpoint severely
-          if (nextTitrant > prev.endPoint + 2.5 && state.type !== 'MIXTURE') {
+          if (nextTitrant > prev.endPoint + 2.5 && state.type !== 'MIXTURE' && state.type !== 'CONDUCTOMETRY') {
              return {
                ...prev,
                mistakeMessage: `Scientific Error: You have overshot the expected endpoint (${prev.endPoint} mL) significantly without stopping the stopcock. The accuracy of this trial is compromised.`,
@@ -152,7 +154,7 @@ export const useSimulation = () => {
           }
 
           const nextPoints = [...prev.titrationPoints];
-          const samplingInterval = prev.type === 'MIXTURE' ? 0.1 : 0.5;
+          const samplingInterval = (prev.type === 'MIXTURE' || prev.type === 'CONDUCTOMETRY') ? 0.1 : 0.5;
           if (Math.floor(nextTitrant / samplingInterval) > Math.floor(prev.titrantAdded / samplingInterval)) {
             nextPoints.push({ volume: parseFloat(nextTitrant.toFixed(2)), reading: currentReading });
           }

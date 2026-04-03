@@ -42,7 +42,7 @@ const ExperimentCard: React.FC<ExperimentCardProps> = ({ title, description, ico
 };
 
 interface HomeProps {
-  onSelectExperiment: (type: 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE') => void;
+  onSelectExperiment: (type: 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE' | 'CONDUCTOMETRY') => void;
 }
 
 export const Home: React.FC<HomeProps> = ({ onSelectExperiment }) => {
@@ -83,8 +83,8 @@ export const Home: React.FC<HomeProps> = ({ onSelectExperiment }) => {
           title="Conductometry (SABS)" 
           description="Titration of a strong acid vs strong base using a conductivity sensor."
           icon="📈"
-          status="New"
-          onClick={() => {}} 
+          status="Ready"
+          onClick={() => onSelectExperiment('CONDUCTOMETRY')} 
         />
       </div>
 

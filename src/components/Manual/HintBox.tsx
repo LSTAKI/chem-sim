@@ -26,6 +26,12 @@ export const HintBox: React.FC<HintBoxProps> = ({ state }) => {
       return "The second break point reached. Excess NaOH is increasing the conductance.";
     }
 
+    if (state.type === 'CONDUCTOMETRY') {
+      if (state.titrantAdded === 0) return "Record the initial high conductance of the strong acid.";
+      if (state.titrantAdded < state.endPoint) return "The conductance will drop as H⁺ is replaced by Na⁺.";
+      return "Equivalence point reached. Excess OH⁻ is now increasing the conductance.";
+    }
+
     return "Experiment in progress. Monitor the readings carefully.";
   };
 

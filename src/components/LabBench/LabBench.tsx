@@ -121,7 +121,7 @@ export const LabBench: React.FC = () => {
                     <p style={{ marginTop: '0.5rem' }}>
                       {state.type === 'POTENTIOMETRY' 
                         ? 'Electrodes immersed in FAS solution. Magnetic stirrer active.' 
-                        : 'Conductivity probe immersed in HCl/CH3COOH mixture. NaOH in burette.'}
+                        : (state.type === 'MIXTURE' ? 'Conductivity probe immersed in HCl/CH3COOH mixture. NaOH in burette.' : 'Conductivity probe immersed in HCl solution. NaOH in burette.')}
                     </p>
                   </div>
                 )}
@@ -179,7 +179,7 @@ export const LabBench: React.FC = () => {
             </div>
             <PixiCanvas 
               type={state.type}
-              color={state.type === 'MIXTURE' ? '#e2e8f0' : (state.type === 'POTENTIOMETRY' ? '#d1d5db' : state.conicalFlaskColor)} 
+              color={(state.type === 'MIXTURE' || state.type === 'CONDUCTOMETRY') ? '#e2e8f0' : (state.type === 'POTENTIOMETRY' ? '#d1d5db' : state.conicalFlaskColor)} 
               volume={state.sampleVolume + state.titrantAdded}
               dropRate={state.isDropInProgress && !state.mistakeMessage ? state.dropRate : 0}
               isStirring={state.isStirring}
@@ -188,7 +188,7 @@ export const LabBench: React.FC = () => {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {state.type === 'POTENTIOMETRY' && <Potentiometer emf={state.reading} />}
-            {state.type === 'MIXTURE' && <ConductivityMeter conductance={state.reading || 15.0} />}
+            {(state.type === 'MIXTURE' || state.type === 'CONDUCTOMETRY') && <ConductivityMeter conductance={state.reading || (state.type === 'CONDUCTOMETRY' ? 25.0 : 15.0)} />}
             
             <button 
               onClick={toggleStirrer}
@@ -257,7 +257,7 @@ export const LabBench: React.FC = () => {
             ) : (
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-secondary)' }}>Conductance:</span>
-                <span style={{ color: 'var(--accent-emerald)', fontWeight: 'bold' }}>{(state.reading || SimulationEngine.getMixtureConductance(state)).toFixed(2)} mS</span>
+                <span style={{ color: 'var(--accent-emerald)', fontWeight: 'bold' }}>{(state.reading || (state.type === 'CONDUCTOMETRY' ? SimulationEngine.getSABSConductance(state) : SimulationEngine.getMixtureConductance(state))).toFixed(2)} mS</span>
               </div>
             ))}
           </div>
@@ -267,6 +267,9 @@ export const LabBench: React.FC = () => {
           )}
           {state.type === 'MIXTURE' && (
             <MixtureGraph points={state.titrationPoints} maxVolume={25} maxReading={20} />
+          )}
+          {state.type === 'CONDUCTOMETRY' && (
+            <MixtureGraph points={state.titrationPoints} maxVolume={25} maxReading={30} />
           )}
 
           {state.isCompleted && (

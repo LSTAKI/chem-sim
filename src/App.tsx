@@ -7,7 +7,7 @@ import { useSimulationContext } from './lib/SimulationContext';
 const App: React.FC = () => {
   const { state, changeExperiment, currentView, navigateTo, hintMode, setHintMode } = useSimulationContext();
 
-  const handleSelectExperiment = (type: 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE') => {
+  const handleSelectExperiment = (type: 'HARDNESS' | 'POTENTIOMETRY' | 'MIXTURE' | 'CONDUCTOMETRY') => {
     changeExperiment(type);
     navigateTo('SETUP');
   };
@@ -94,7 +94,7 @@ const App: React.FC = () => {
               <div style={{ textAlign: 'right' }}>
                 <span style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Active Experiment</span>
                 <span style={{ fontWeight: '600', color: state.type === 'HARDNESS' ? 'var(--accent-emerald)' : 'var(--accent-primary)' }}>
-                  {state.type === 'HARDNESS' ? 'Water Hardness (EDTA)' : (state.type === 'POTENTIOMETRY' ? 'Potentiometry (FAS)' : 'Acid Mixture Estimation')}
+                  {state.type === 'HARDNESS' ? 'Water Hardness (EDTA)' : (state.type === 'POTENTIOMETRY' ? 'Potentiometry (FAS)' : (state.type === 'MIXTURE' ? 'Acid Mixture Estimation' : 'Conductometry (SABS)'))}
                 </span>
               </div>
             </div>
